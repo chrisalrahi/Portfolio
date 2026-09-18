@@ -3,38 +3,10 @@
 
   /* ---- 1. Mount the scroll engine -------------------------------------- */
   // Both scripts are deferred, so the DOM and the engine are both ready here.
-  var phoneMQ = window.matchMedia ? window.matchMedia("(max-width: 768px)") : null;
   var reduceMQ = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
-  var peak = document.querySelector("#inverted-pendulum[data-sc-act=\"scrub\"]");
   var folds = [...document.querySelectorAll("details.label-more")];
 
-  // Phones hold the pendulum stage for one and a half screens instead of three, and the
-  // role/outcome copy starts folded so each sheet reads photo, title, hook.
-  var setFolds = function () {
-    var phone = !!(phoneMQ && phoneMQ.matches);
-    folds.forEach(function (d) { d.open = !phone; });
-  };
-  if (phoneMQ && phoneMQ.matches && peak) peak.setAttribute("data-sc-span", "1.5");
-  setFolds();
-  // Under reduced motion the pendulum clip is never fetched, so its pinned stage
-  // would hold a still poster for two viewports. Shrink the hold to the engine
-  // minimum before mount; the poster, plot and copy stay complete.
-  if (reduceMQ && reduceMQ.matches) {
-    if (peak) peak.setAttribute("data-sc-span", "1.25");
-  }
-
   var sc = window.ScrollCraft ? window.ScrollCraft.mount(document.body) : null;
-
-  // Opening a fold changes the page height under every act below it. The engine
-  // only remeasures on a width change, so ask it directly.
-  folds.forEach(function (d) {
-    d.addEventListener("toggle", function () { if (sc) sc.layout(); });
-  });
-  if (phoneMQ) {
-    var onPhoneChange = function () { setFolds(); if (sc) sc.layout(); };
-    if (phoneMQ.addEventListener) phoneMQ.addEventListener("change", onPhoneChange);
-    else phoneMQ.addListener(onPhoneChange);
-  }
 
   /* ---- 2. Header state and scroll-top visibility ------------------------ */
   const header = document.querySelector(".site-header");
@@ -44,27 +16,126 @@
 
   /* ---- 5. Parts list tracking (set up here, driven from the scroll loop) - */
   const wideMQ = window.matchMedia("(min-width: 1200px)");
-  const partSections = [...document.querySelectorAll(".sheet--part")];
+  const rails = [...document.querySelectorAll(".project-rail")].map((section) => ({
+    section,
+    track: section.querySelector(".project-rail__track"),
+    prev: section.querySelector("[data-rail-prev]"),
+    next: section.querySelector("[data-rail-next]"),
+    counter: section.querySelector(".project-rail__counter")
+  })).filter((rail) => rail.track);
   const partRows = new Map();
   document.querySelectorAll(".parts-list li[data-part]").forEach((li) => {
     partRows.set(li.dataset.part, li);
   });
 
-  const readParts = () => {
-    if (!wideMQ.matches || !partRows.size) return;
-    const vh = window.innerHeight;
-    const mark = vh * 0.45;
-    const doneLine = vh * 0.4;
-    let current = null;
-    partSections.forEach((sec) => {
-      const r = sec.getBoundingClientRect();
-      if (current === null && r.top <= mark && r.bottom >= mark) current = sec.id;
-      // a trace, not a counter: once passed, a row stays marked
-      if (r.bottom < doneLine) {
-        const done = partRows.get(sec.id);
-        if (done) done.classList.add("is-done");
+  const railBehavior = () => reduceMQ && reduceMQ.matches ? "instant" : "smooth";
+
+  const getRailCards = (rail) => [...rail.track.children].filter((child) => child.matches("article"));
+
+  const getRailIndex = (rail) => {
+    const cards = getRailCards(rail);
+    if (!cards.length) return 0;
+    const trackLeft = rail.track.getBoundingClientRect().left;
+    let closestIndex = 0;
+    let closestDistance = Infinity;
+    cards.forEach((card, index) => {
+      const distance = Math.abs(card.getBoundingClientRect().left - trackLeft);
+      if (distance < closestDistance) {
+        closestDistance = distance;
+        closestIndex = index;
       }
     });
+    return closestIndex;
+  };
+
+  const updateRail = (rail) => {
+    const cards = getRailCards(rail);
+    const index = cards.length ? getRailIndex(rail) : 0;
+    const value = cards.length ? `${index + 1} / ${cards.length}` : "0 / 0";
+    const overflow = rail.track.scrollWidth > rail.track.clientWidth + 1;
+    if (rail.counter && rail.counter.textContent !== value) rail.counter.textContent = value;
+    if (rail.prev) {
+      rail.prev.hidden = !overflow;
+      rail.prev.disabled = !overflow || index === 0;
+    }
+    if (rail.next) {
+      rail.next.hidden = !overflow;
+      rail.next.disabled = !overflow || index === cards.length - 1;
+    }
+    const controls = rail.prev ? rail.prev.parentElement : null;
+    if (controls) controls.hidden = false;
+  };
+
+  const scrollRailTo = (rail, index, instant = false) => {
+    const cards = getRailCards(rail);
+    if (!cards.length) return;
+    const nextIndex = Math.max(0, Math.min(index, cards.length - 1));
+    const trackRect = rail.track.getBoundingClientRect();
+    const cardRect = cards[nextIndex].getBoundingClientRect();
+    rail.track.scrollTo({
+      left: rail.track.scrollLeft + cardRect.left - trackRect.left,
+      behavior: instant ? "instant" : railBehavior()
+    });
+  };
+
+  const navigateToCard = (id, updateHash = false, instant = false) => {
+    const card = document.getElementById(id);
+    if (!card || !card.matches(".project-card")) return false;
+    const section = card.closest(".project-rail");
+    const rail = rails.find((item) => item.section === section);
+    if (!rail) return false;
+    section.scrollIntoView({ block: "start", behavior: instant ? "instant" : railBehavior() });
+    const index = getRailCards(rail).indexOf(card);
+    scrollRailTo(rail, index, instant);
+    card.focus({ preventScroll: true });
+    if (updateHash) {
+      const hash = "#" + encodeURIComponent(id);
+      if (window.location.hash !== hash) history.pushState(null, "", hash);
+    }
+    return true;
+  };
+
+  const syncProjectVideo = () => {
+    const video = document.querySelector(".project-card__video");
+    if (!video) return;
+    if (reduceMQ && reduceMQ.matches) {
+      video.pause();
+      return;
+    }
+    const play = video.play();
+    if (play && typeof play.catch === "function") play.catch(() => {});
+  };
+
+  const readParts = () => {
+    if (!wideMQ.matches || !partRows.size) {
+      partRows.forEach((row) => row.classList.remove("is-current"));
+      return;
+    }
+    const vh = window.innerHeight;
+    const mark = vh * 0.45;
+    const headerBottom = header ? Math.max(0, header.getBoundingClientRect().bottom) : 0;
+    let selectedRail = null;
+    let selectedHeight = 0;
+    rails.forEach((rail) => {
+      const rect = rail.section.getBoundingClientRect();
+      const visibleHeight = Math.max(0, Math.min(rect.bottom, vh) - Math.max(rect.top, headerBottom));
+      if (!visibleHeight) return;
+      if (rect.top <= mark && rect.bottom >= mark && mark >= headerBottom) {
+        if (!selectedRail || selectedRail.crossesMark === false) selectedRail = { rail, crossesMark: true };
+        return;
+      }
+      if (selectedRail && selectedRail.crossesMark) return;
+      if (!selectedRail || visibleHeight > selectedHeight) {
+        selectedRail = { rail, crossesMark: false };
+        selectedHeight = visibleHeight;
+      }
+    });
+    let current = null;
+    if (selectedRail) {
+      const cards = getRailCards(selectedRail.rail);
+      const card = cards[getRailIndex(selectedRail.rail)];
+      if (card) current = card.id;
+    }
     partRows.forEach((row, id) => row.classList.toggle("is-current", id === current));
   };
 
@@ -92,6 +163,130 @@
     document.body.classList.toggle("pl-near", zone === "pl-near");
     document.body.classList.toggle("pl-far", zone === "pl-far");
   };
+
+  let railLayoutPending = false;
+  const scheduleRailLayout = () => {
+    if (railLayoutPending) return;
+    railLayoutPending = true;
+    requestAnimationFrame(() => {
+      rails.forEach(updateRail);
+      readParts();
+      updatePartsZone();
+      if (sc) sc.layout();
+      railLayoutPending = false;
+    });
+  };
+
+  const railScrollFrames = new WeakMap();
+  rails.forEach((rail) => {
+    rail.track.addEventListener("scroll", () => {
+      if (railScrollFrames.has(rail.track)) return;
+      const frame = requestAnimationFrame(() => {
+        railScrollFrames.delete(rail.track);
+        updateRail(rail);
+        readParts();
+      });
+      railScrollFrames.set(rail.track, frame);
+    }, { passive: true });
+
+    if (rail.prev) {
+      rail.prev.addEventListener("click", () => {
+        scrollRailTo(rail, getRailIndex(rail) - 1);
+      });
+    }
+    if (rail.next) {
+      rail.next.addEventListener("click", () => {
+        scrollRailTo(rail, getRailIndex(rail) + 1);
+      });
+    }
+
+    rail.track.addEventListener("keydown", (event) => {
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (event.target.closest("a, button, input, select, textarea, video, [contenteditable]")) return;
+      event.preventDefault();
+      const direction = event.key === "ArrowLeft" ? -1 : 1;
+      scrollRailTo(rail, getRailIndex(rail) + direction);
+    });
+  });
+
+  folds.forEach((fold) => fold.addEventListener("toggle", scheduleRailLayout));
+
+  document.querySelectorAll(".project-rail img").forEach((image) => {
+    if (!image.complete) image.addEventListener("load", scheduleRailLayout, { once: true });
+  });
+
+  if ("ResizeObserver" in window) {
+    const railResizeObserver = new ResizeObserver(scheduleRailLayout);
+    rails.forEach((rail) => railResizeObserver.observe(rail.track));
+  }
+  window.addEventListener("resize", scheduleRailLayout);
+
+  const projectVideo = document.querySelector(".project-card__video");
+  if (projectVideo) {
+    projectVideo.addEventListener("play", () => {
+      if (reduceMQ && reduceMQ.matches) projectVideo.pause();
+    });
+  }
+  if (reduceMQ) {
+    const onReduceChange = () => {
+      syncProjectVideo();
+      scheduleRailLayout();
+    };
+    if (reduceMQ.addEventListener) reduceMQ.addEventListener("change", onReduceChange);
+    else reduceMQ.addListener(onReduceChange);
+  }
+  syncProjectVideo();
+
+  const decodeProjectHash = (hash) => {
+    if (!hash || hash.charAt(0) !== "#") return null;
+    try {
+      return decodeURIComponent(hash.slice(1));
+    } catch (error) {
+      return null;
+    }
+  };
+
+  const handleProjectHash = (instant = false) => {
+    const id = decodeProjectHash(window.location.hash);
+    if (id) navigateToCard(id, false, instant);
+  };
+
+  document.addEventListener("click", (event) => {
+    if (event.defaultPrevented || event.button !== 0) return;
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const link = event.target.closest("a[href]");
+    if (!link) return;
+    let url;
+    try {
+      url = new URL(link.href, window.location.href);
+    } catch (error) {
+      return;
+    }
+    if (url.origin !== window.location.origin || url.pathname !== window.location.pathname || url.search !== window.location.search) return;
+    const id = decodeProjectHash(url.hash);
+    const card = id ? document.getElementById(id) : null;
+    if (!card || !card.matches(".project-card")) return;
+    event.preventDefault();
+    navigateToCard(id, true);
+  });
+
+  window.addEventListener("hashchange", () => handleProjectHash());
+
+  const loadReady = document.readyState === "complete"
+    ? Promise.resolve()
+    : new Promise((resolve) => window.addEventListener("load", resolve, { once: true }));
+  const fontsReady = document.fonts && document.fonts.ready
+    ? Promise.resolve(document.fonts.ready).catch(() => {})
+    : Promise.resolve();
+  if (document.fonts && document.fonts.ready) fontsReady.then(scheduleRailLayout);
+  Promise.all([loadReady, fontsReady]).then(() => {
+    scheduleRailLayout();
+    requestAnimationFrame(() => handleProjectHash(true));
+  });
+
+  rails.forEach(updateRail);
+  scheduleRailLayout();
 
   let ticking = false;
   const onScroll = () => {
@@ -129,7 +324,7 @@
   const navLinks = [...document.querySelectorAll('.site-nav ul a[href^="#"]')];
   const spyTargets = [
     document.getElementById("projects"),
-    ...partSections,
+    ...rails.map((rail) => rail.section),
     document.getElementById("experience"),
     document.getElementById("about"),
     document.getElementById("contact")
@@ -140,36 +335,13 @@
       entries.forEach((entry) => {
         if (!entry.isIntersecting) return;
         const el = entry.target;
-        // every project sheet belongs to the Projects link
-        const hash = el.classList.contains("sheet--part") ? "#projects" : "#" + el.id;
+        // Every project rail belongs to the Projects link.
+        const hash = el.classList.contains("project-rail") ? "#projects" : "#" + el.id;
         navLinks.forEach((a) => a.classList.toggle("active", a.hash === hash));
       });
     }, { rootMargin: "-40% 0px -55% 0px" });
     spyTargets.forEach((s) => spy.observe(s));
   }
-
-  /* ---- 6. Work / school filter ----------------------------------------- */
-  // Nothing is hidden: the engine measures act positions once at mount, so
-  // removing a sheet would move every act below it. The filter dims the parts
-  // list and jumps to the first sheet of the track instead.
-  const filterBtns = [...document.querySelectorAll(".track-btn")];
-  let activeTrack = null;
-
-  filterBtns.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const track = btn.dataset.filter;
-      activeTrack = track === activeTrack ? null : track;
-      filterBtns.forEach((b) => {
-        b.setAttribute("aria-pressed", String(b.dataset.filter === activeTrack));
-      });
-      document.body.classList.toggle("filter-work", activeTrack === "work");
-      document.body.classList.toggle("filter-school", activeTrack === "school");
-      if (activeTrack) {
-        const first = document.querySelector('.sheet--part[data-track="' + activeTrack + '"]');
-        if (first) first.scrollIntoView({ block: "start" });
-      }
-    });
-  });
 
   /* ---- 8. Contact form ------------------------------------------------- */
   const form = document.querySelector(".contact-form form");
