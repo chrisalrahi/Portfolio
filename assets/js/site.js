@@ -24,6 +24,11 @@
       ids: ["cw-chassis", "rtd-sensor"]
     },
     {
+      key: "personal",
+      title: "Personal projects",
+      ids: ["robot-arm"]
+    },
+    {
       key: "school",
       title: "School projects",
       ids: ["inverted-pendulum", "blade-polisher", "gear-reducer"]
@@ -53,8 +58,8 @@
   };
 
   // The pendulum clip loops on its own at every width, playing only while it is
-  // on screen; scroll drives the step response plot beside it. Under reduced
-  // motion the clip is never fetched and the poster stays.
+  // on screen. Under reduced motion the clip is never fetched and the poster
+  // stays.
   var startPeakLoop = function () {
     if (!peak || (reduceMQ && reduceMQ.matches)) return;
     var video = peak.querySelector("video.peak-clip");
@@ -88,6 +93,45 @@
     }, { threshold: [0, 0.5, 1] }).observe(plate);
   };
 
+  // Dots under a swipe row; onMove fires when a different card settles in view.
+  var addDots = function (track, cards, onMove) {
+    if (cards.length < 2) return;
+    var dots = document.createElement("div");
+    dots.className = "strip-dots";
+    dots.setAttribute("aria-hidden", "true");
+    cards.forEach(function (card, index) {
+      var dot = document.createElement("span");
+      if (index === 0) dot.className = "is-on";
+      dots.appendChild(dot);
+    });
+    track.after(dots);
+
+    var current = 0;
+    var frame = 0;
+    var update = function () {
+      frame = 0;
+      var nearest = 0;
+      var distance = Infinity;
+      cards.forEach(function (card, index) {
+        var next = Math.abs(card.offsetLeft - cards[0].offsetLeft - track.scrollLeft);
+        if (next < distance) {
+          nearest = index;
+          distance = next;
+        }
+      });
+      // the last card cannot always reach the left edge
+      if (track.scrollLeft + track.clientWidth >= track.scrollWidth - 2) nearest = cards.length - 1;
+      if (nearest === current) return;
+      dots.children[current].className = "";
+      dots.children[nearest].className = "is-on";
+      current = nearest;
+      if (onMove) onMove(nearest);
+    };
+    track.addEventListener("scroll", function () {
+      if (!frame) frame = requestAnimationFrame(update);
+    }, { passive: true });
+  };
+
   var buildStrips = function () {
     if (!stripsAtLoad || strips.length) return;
     var main = document.querySelector("main");
@@ -102,73 +146,46 @@
       wrapper.id = group.key + "-strip";
       wrapper.dataset.strip = group.key;
 
-      var head = document.createElement("div");
-      head.className = "project-strip__head";
       var title = document.createElement("h3");
       title.className = "project-strip__title";
       title.textContent = group.title;
-      var hint = document.createElement("p");
-      hint.className = "swipe-hint";
-      hint.setAttribute("aria-hidden", "true");
-      hint.textContent = "Swipe sideways \u00b7 " + sections.length + " projects";
-      var count = document.createElement("p");
-      count.className = "project-strip__count";
-      count.setAttribute("aria-live", "polite");
-      count.textContent = "1 / " + sections.length;
 
       var track = document.createElement("div");
       track.className = "project-strip__track";
-      track.tabIndex = 0;
+      if (sections.length > 1) track.tabIndex = 0;
       track.setAttribute("role", "group");
       track.setAttribute("aria-label", group.title);
 
-      head.append(title, hint, count);
-      wrapper.append(head, track);
+      wrapper.append(title, track);
       main.insertBefore(wrapper, sections[0]);
       sections.forEach(function (section) {
         track.appendChild(section);
-        section.querySelectorAll("[data-sc-in]").forEach(function (node) {
-          node.classList.add("sc-in");
-        });
-        section.querySelectorAll("[data-sc-stagger]").forEach(function (node) {
-          Array.prototype.forEach.call(node.children, function (child) {
-            child.classList.add("sc-in");
-          });
+        // phones show the final figure; the count could rest on a wrong number
+        section.querySelectorAll("[data-sc-count]").forEach(function (node) {
+          node.textContent = node.getAttribute("data-sc-count").split(" ")[1];
+          node.removeAttribute("data-sc-count");
         });
       });
 
-      var strip = {
-        wrapper: wrapper,
-        track: track,
-        sections: sections,
-        index: 0
-      };
-      var frame = 0;
-      var updateCount = function () {
-        frame = 0;
-        var nearest = 0;
-        var distance = Infinity;
-        sections.forEach(function (section, index) {
-          var nextDistance = Math.abs(section.offsetLeft - track.scrollLeft);
-          if (nextDistance < distance) {
-            nearest = index;
-            distance = nextDistance;
-          }
+      var strip = { wrapper: wrapper, track: track, sections: sections, index: 0 };
+      addDots(track, sections, function (index) {
+        strip.index = index;
+        readPlace();
+      });
+
+      // The cards share one height, so their folds open and close together
+      // instead of leaving a tall gap in the cards beside the open one.
+      var details = sections.map(function (section) { return section.querySelector("details.label-more"); }).filter(Boolean);
+      details.forEach(function (d) {
+        d.addEventListener("toggle", function () {
+          details.forEach(function (other) { other.open = d.open; });
         });
-        var nextText = (nearest + 1) + " / " + sections.length;
-        if (count.textContent !== nextText) count.textContent = nextText;
-        if (strip.index !== nearest) {
-          strip.index = nearest;
-          readPlace();
-        }
-      };
-      var onStripScroll = function () {
-        if (!frame) frame = requestAnimationFrame(updateCount);
-      };
-      track.addEventListener("scroll", onStripScroll, { passive: true });
+      });
       strips.push(strip);
     });
-    if (strips.length) document.documentElement.classList.add("strips-on");
+
+    var grid = document.querySelector(".card-grid");
+    if (grid) addDots(grid, [...grid.children]);
   };
 
   var rememberCrossingForm = function () {
@@ -327,7 +344,6 @@
         try { wrapper.remove(); } catch (removeError) {}
       });
       strips.length = 0;
-      document.documentElement.classList.remove("strips-on");
     }
   }
   placeBlocks = [...document.querySelectorAll("main > section[id], main > .project-strip")];
@@ -462,6 +478,7 @@
   /* ---- 4. Scrollspy ---------------------------------------------------- */
   const navLinks = [...document.querySelectorAll('.site-nav ul a[href^="#"]')];
   const spyTargets = [
+    document.getElementById("hero"),
     document.getElementById("projects"),
     ...partSections,
     document.getElementById("experience"),
@@ -508,6 +525,14 @@
           (wrapper || first).scrollIntoView({ block: "start" });
         }
       }
+    });
+  });
+
+  /* ---- 7. Experience folds (phone only, the button is hidden on desktop) - */
+  document.querySelectorAll(".xp-toggle").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const open = btn.closest(".xp").classList.toggle("is-open");
+      btn.setAttribute("aria-expanded", String(open));
     });
   });
 

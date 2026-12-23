@@ -50,16 +50,14 @@
   <!-- bump ?v= whenever these files change, or browsers keep a cached copy
        that no longer matches this page -->
   <link href="assets/css/scrollcraft.css?v=20261005" rel="stylesheet">
-  <link href="assets/css/site.css?v=20261017c" rel="stylesheet">
+  <link href="assets/css/site.css?v=20261222" rel="stylesheet">
   <script src="assets/js/scrollcraft.js?v=20261005" defer></script>
-  <script src="assets/js/site.js?v=20261017c" defer></script>
+  <script src="assets/js/site.js?v=20261222" defer></script>
 </head>
 
 <body>
 
   <a class="skip-link" href="#main">Skip to content</a>
-
-  <div class="sc-grain" aria-hidden="true"></div>
 
   <header class="site-header">
     <div class="container">
@@ -105,32 +103,11 @@
   <main id="main">
 
     <!-- ======== A. Hero sheet ======== -->
-    <section id="hero" class="hero" data-sc-act="flow">
+    <section id="hero" class="hero">
       <div class="hero-stage">
 
-        <div class="plane plane--grid" aria-hidden="true" data-sc-parallax="-1.1">
-          <svg viewBox="0 0 1440 960" preserveAspectRatio="xMidYMid slice" focusable="false">
-            <defs>
-              <pattern id="hg-fine" width="48" height="48" patternUnits="userSpaceOnUse">
-                <path d="M48 0H0v48" fill="none" stroke="#e7f2f7" stroke-opacity="0.08"/>
-              </pattern>
-              <pattern id="hg-bold" width="240" height="240" patternUnits="userSpaceOnUse">
-                <path d="M240 0H0v240" fill="none" stroke="#e7f2f7" stroke-opacity="0.14"/>
-              </pattern>
-            </defs>
-            <rect width="1440" height="960" fill="url(#hg-fine)"/>
-            <rect width="1440" height="960" fill="url(#hg-bold)"/>
-            <g stroke="#5a9fe0" stroke-opacity="0.35" fill="none">
-              <path d="M960 96h384M960 86v20M1344 86v20"/>
-              <path d="M1104 176h240M1104 166v20M1344 166v20"/>
-              <path d="M1392 264v300M1382 264h20M1382 564h20"/>
-              <path d="M168 76h216M168 66v20M384 66v20"/>
-            </g>
-          </svg>
-        </div>
-
         <div class="container hero-sheet">
-          <div class="hero-copy" data-sc-in data-sc-stagger="70">
+          <div class="hero-copy">
             <h1>Hello, I'm <span class="highlight">Chris Al-Rahi</span></h1>
             <p class="tagline">Mechanical Engineering &amp; Computing Technology student at the University of Ottawa</p>
             <p class="subline">Co-op · graduating April 2027 · Ottawa, ON · open to co-op and internship roles</p>
@@ -148,7 +125,7 @@
           </div>
 
           <div class="hero-plate-wrap">
-            <figure class="plate plate--portrait" data-sc-parallax="-0.45">
+            <figure class="plate plate--portrait">
               <img src="assets/img/opt/hero-chris.webp" width="640" height="767" alt="Chris Al-Rahi" fetchpriority="high">
             </figure>
           </div>
@@ -160,8 +137,7 @@
     <!-- ======== B. Projects intro sheet ======== -->
     <section id="projects" class="sheet sheet--intro sheet--after-act">
       <div class="sheet-inner">
-        <div class="container" data-sc-in data-sc-stagger="60">
-          <p class="sheet-key">Sheet · Projects</p>
+        <div class="container">
           <div class="section-title">
             <h2>Projects</h2>
             <p>A mix of co-op work projects, school design projects, personal builds, and things I fixed along the way.</p>
@@ -182,7 +158,7 @@
     </section>
 
     <!-- ======== C. Liquid-cooled chassis ======== -->
-    <section class="sheet sheet--part" id="cw-chassis" data-track="work" data-sc-act="flow">
+    <section class="sheet sheet--part" id="cw-chassis" data-track="work">
       <div class="sheet-inner">
         <div class="container part-grid">
           <div class="label-block">
@@ -201,45 +177,16 @@
             </details>
           </div>
           <div class="media-block">
-            <div class="plate-stack">
-              <div class="plane plane--grid" aria-hidden="true" data-sc-parallax="-0.9">
-                <svg viewBox="0 0 720 540" preserveAspectRatio="xMidYMid slice" focusable="false">
-                  <defs>
-                    <pattern id="cg-fine" width="48" height="48" patternUnits="userSpaceOnUse">
-                      <path d="M48 0H0v48" fill="none" stroke="#e7f2f7" stroke-opacity="0.08"/>
-                    </pattern>
-                    <pattern id="cg-bold" width="240" height="240" patternUnits="userSpaceOnUse">
-                      <path d="M240 0H0v240" fill="none" stroke="#e7f2f7" stroke-opacity="0.14"/>
-                    </pattern>
-                  </defs>
-                  <rect width="720" height="540" fill="url(#cg-fine)"/>
-                  <rect width="720" height="540" fill="url(#cg-bold)"/>
-                  <g stroke="#5a9fe0" stroke-opacity="0.35" fill="none">
-                    <path d="M24 500h216M24 490v20M240 490v20"/>
-                    <path d="M690 60v180M680 60h20M680 240h20"/>
-                  </g>
-                </svg>
-              </div>
-              <figure class="plate plate--photo" data-sc-parallax="-0.35">
-                <div data-sc-reveal="left" data-sc-reveal-at="0.12 0.42">
-                  <img src="assets/img/opt/cw-chassis.webp" width="800" height="753" loading="lazy" alt="The ruggedized VPX electronics chassis behind the liquid cooling redesign">
-                </div>
-              </figure>
-              <div class="plane plane--callout plane--callout-top" aria-hidden="true" data-sc-parallax="0.25">
-                <svg viewBox="0 0 300 64" preserveAspectRatio="xMinYMax meet" focusable="false">
-                  <text x="2" y="16" fill="#83b7e8" fill-opacity="0.9" font-family="ui-monospace, Consolas, monospace" font-size="13" letter-spacing="1.4">RUGGEDIZED VPX CHASSIS</text>
-                  <path d="M6 26v22h32" stroke="#83b7e8" stroke-opacity="0.7" fill="none"/>
-                  <circle cx="42" cy="48" r="3.5" fill="#83b7e8" fill-opacity="0.7"/>
-                </svg>
-              </div>
-            </div>
+            <figure class="plate plate--photo">
+              <img src="assets/img/opt/cw-chassis.webp" width="800" height="753" loading="lazy" alt="The ruggedized VPX electronics chassis behind the liquid cooling redesign">
+            </figure>
           </div>
         </div>
       </div>
     </section>
 
     <!-- ======== D. Shielded RTD sensor ======== -->
-    <section class="sheet sheet--part media-left" id="rtd-sensor" data-track="work" data-sc-act="flow">
+    <section class="sheet sheet--part media-left" id="rtd-sensor" data-track="work">
       <div class="sheet-inner">
         <div class="container part-grid">
           <div class="label-block">
@@ -259,9 +206,7 @@
           </div>
           <div class="media-block">
             <figure class="plate plate--photo plate--tall">
-              <div data-sc-reveal="up" data-sc-reveal-at="0.15 0.5">
-                <img src="assets/img/opt/about-nrcan.webp" width="800" height="931" loading="lazy" alt="Chris Al-Rahi presenting the aspirated and shielded RTD sensor research poster at CanmetENERGY">
-              </div>
+              <img src="assets/img/opt/about-nrcan.webp" width="800" height="931" loading="lazy" alt="Chris Al-Rahi presenting the aspirated and shielded RTD sensor research poster at CanmetENERGY">
             </figure>
           </div>
         </div>
@@ -306,32 +251,9 @@
 
     <!-- ======== E. Inverted pendulum ======== -->
     <section class="sheet sheet--part" id="inverted-pendulum" data-track="school">
-      <div class="peak-stage">
-        <div class="container peak-grid">
-
-          <div class="peak-film">
-            <div class="plate plate--film">
-              <img class="sc-stage__poster" src="assets/img/opt/pendulum-poster.webp" width="816" height="334" alt="The inverted pendulum rig balancing on its rail in the controls lab">
-              <video class="peak-clip" data-loop-src="assets/video/pendulum.mp4" data-loop-src-mobile="assets/video/pendulum-m.mp4" muted loop playsinline preload="none" aria-hidden="true"></video>
-            </div>
-            <p class="plate-note">The pendulum in action</p>
-          </div>
-
-          <figure class="plate plate--plot">
-            <div class="plot-frame">
-              <img src="assets/img/opt/pendulum-tuning.webp" width="560" height="420" loading="lazy" alt="Step response plots from tuning the PID controller at three proportional gains">
-            </div>
-            <figcaption class="plate-caption">Step response at three proportional gains</figcaption>
-          </figure>
-
-          <figure class="plate plate--cad">
-            <div class="cad-frame">
-              <img src="assets/img/opt/pendulum-cad.webp" width="560" height="420" loading="lazy" alt="SolidWorks assembly of the pendulum cart, rail, motor, and electronics enclosure">
-            </div>
-            <figcaption class="plate-caption">SolidWorks assembly</figcaption>
-          </figure>
-
-          <div class="label-block label-block--compact">
+      <div class="sheet-inner">
+        <div class="container part-grid">
+          <div class="label-block">
             <p class="titleblock"><span class="balloon">4</span><span class="tb-track badge badge-school">School</span><span class="tb-meta">Control Systems</span></p>
             <h3>Inverted Pendulum</h3>
             <p class="hook"><span class="copy-full">A belt-driven cart on a 0.5 m rail that balances a rigid pendulum upright, with a rotary encoder reading the angle and nothing telling it where the cart is.</span><span class="copy-short">A belt-driven cart that balances a pendulum upright using only the angle from an encoder.</span></p>
@@ -346,7 +268,16 @@
               </ul>
             </details>
           </div>
-
+          <div class="media-block">
+            <div class="plate-trio">
+              <figure class="wide plate--film">
+                <img src="assets/img/opt/pendulum-poster.webp" width="816" height="334" alt="The inverted pendulum rig balancing on its rail in the controls lab">
+                <video class="peak-clip" data-loop-src="assets/video/pendulum.mp4" data-loop-src-mobile="assets/video/pendulum-m.mp4" muted loop playsinline preload="none" aria-hidden="true"></video>
+              </figure>
+              <figure><img src="assets/img/opt/pendulum-cad.webp" width="560" height="420" loading="lazy" alt="SolidWorks assembly of the pendulum cart, rail, motor, and electronics enclosure"></figure>
+              <figure><img src="assets/img/opt/pendulum-tuning.webp" width="560" height="420" loading="lazy" alt="Step response plots from tuning the PID controller at three proportional gains"></figure>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -354,7 +285,7 @@
     <!-- ======== F. Turbine blade mold polisher, the calm sheet ======== -->
     <section class="sheet sheet--part media-left" id="blade-polisher" data-track="school">
       <div class="sheet-inner">
-        <div class="container part-grid" data-sc-in data-sc-stagger="70">
+        <div class="container part-grid">
           <div class="label-block">
             <p class="titleblock"><span class="balloon">5</span><span class="tb-track badge badge-school">School</span><span class="tb-meta">MCG 2101</span></p>
             <h3>Turbine Blade Mold Polisher</h3>
@@ -426,11 +357,10 @@
         <div class="container">
           <h3 class="more-title">More projects, builds &amp; repairs</h3>
           <p class="more-sub">A few more school projects, plus things I've built and fixed on my own time.</p>
-          <p class="swipe-hint" aria-hidden="true">Swipe sideways · 8 projects</p>
 
           <div class="card-grid">
 
-            <article class="card" data-sc-in>
+            <article class="card">
               <div class="card-media collage collage--three">
                 <img src="assets/img/opt/pool-heater-1-housing.webp" width="480" height="720" loading="lazy" alt="Pool heater heat exchanger in its housing, with the fins corroded green">
                 <img src="assets/img/opt/pool-heater-2-removed.webp" width="480" height="360" loading="lazy" alt="Old heat exchanger pulled out of the pool heater">
@@ -444,7 +374,7 @@
               </div>
             </article>
 
-            <article class="card" data-sc-in>
+            <article class="card">
               <div class="card-media collage collage--two">
                 <img src="assets/img/opt/hottub-1-burnt-port.webp" width="480" height="720" loading="lazy" alt="Burnt heater port desoldered from the hot tub control board, beside the scorched pads it came off">
                 <img src="assets/img/opt/hottub-2-repaired.webp" width="480" height="720" loading="lazy" alt="Repaired control board back in the hot tub with the new heater port soldered in">
@@ -457,7 +387,7 @@
               </div>
             </article>
 
-            <article class="card" data-sc-in id="mobilitray">
+            <article class="card" id="mobilitray">
               <div class="card-media">
                 <img src="assets/img/opt/mobilitray.webp" width="560" height="420" loading="lazy" alt="Mobilitray prototype clipped onto a posterior walker">
               </div>
@@ -473,7 +403,7 @@
               </div>
             </article>
 
-            <article class="card" data-sc-in id="beer-goggles">
+            <article class="card" id="beer-goggles">
               <div class="card-media">
                 <img src="assets/img/opt/beer-goggles.webp" width="667" height="500" loading="lazy" alt="The Beer Goggles team with the fermentation-monitoring prototype">
               </div>
@@ -489,7 +419,7 @@
               </div>
             </article>
 
-            <article class="card" data-sc-in id="greenhouse">
+            <article class="card" id="greenhouse">
               <div class="card-media">
                 <img src="assets/img/opt/greenhouse.webp" width="540" height="563" loading="lazy" alt="Assembled greenhouse climate controller with sensors and wiring">
               </div>
@@ -505,7 +435,7 @@
               </div>
             </article>
 
-            <article class="card" data-sc-in id="truss-analysis">
+            <article class="card" id="truss-analysis">
               <div class="card-media">
                 <img src="assets/img/opt/truss-bridge.webp" width="560" height="420" loading="lazy" alt="Balsa wood truss bridge built for load testing">
               </div>
@@ -520,7 +450,7 @@
               </div>
             </article>
 
-            <article class="card" data-sc-in>
+            <article class="card">
               <div class="card-media collage">
                 <img src="assets/img/opt/fender-1-broken.webp" width="480" height="490" loading="lazy" alt="Cracked car fender before repair">
                 <img src="assets/img/opt/fender-2-paint.webp" width="480" height="598" loading="lazy" alt="Fender during sanding and painting">
@@ -535,7 +465,7 @@
               </div>
             </article>
 
-            <article class="card" data-sc-in>
+            <article class="card">
               <div class="card-media">
                 <img src="assets/img/opt/ping-pong.webp" width="601" height="625" loading="lazy" alt="Foldable ping-pong table top mounted on a pool table">
               </div>
@@ -556,55 +486,58 @@
     <section id="experience" class="sheet">
       <div class="sheet-inner">
         <div class="container">
-          <div class="section-title" data-sc-in>
+          <div class="section-title">
             <h2>Experience</h2>
-            <p>Three co-op terms so far, split between defense electronics and renewable energy research, and a custom parts business I started this fall.</p>
+            <p>Three co-op terms so far, split between defence electronics and renewable energy research, and a custom parts business I started this fall.</p>
           </div>
-          <p class="swipe-hint" aria-hidden="true">Swipe sideways · 4 roles</p>
 
           <div class="xp-list">
-            <article class="xp xp--infyl" data-sc-in>
+            <article class="xp xp--infyl">
               <div class="xp-head">
                 <h3>Infyl - Co-founder</h3>
                 <span class="when">Oct 2026–Present · Ottawa</span>
               </div>
-              <p><span class="copy-full">A custom parts business I started with my friend Nik. People tell us what they need, and we design the part in CAD from their measurements, 3D print it, and ship it to them.</span><span class="copy-short">A custom parts business I started with my friend Nik. We design parts in CAD from a customer's measurements and 3D print them.</span></p>
+              <button type="button" class="xp-toggle" aria-expanded="false" aria-controls="xp-more-1" aria-label="Details: Infyl - Co-founder"></button>
+              <div class="xp-more" id="xp-more-1"><p><span class="copy-full">A custom parts business I started with my friend Nik. People tell us what they need, and we design the part in CAD from their measurements, 3D print it, and ship it to them.</span><span class="copy-short">A custom parts business I started with my friend Nik. We design parts in CAD from a customer's measurements and 3D print them.</span></p></div>
               <a class="xp-brand" href="https://infylworks.com" target="_blank" rel="noopener">
                 <img src="assets/img/opt/infyl-logo.webp" width="281" height="160" loading="lazy" alt="Infyl">
                 <span>infylworks.com <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
               </a>
             </article>
 
-            <article class="xp" data-sc-in>
+            <article class="xp">
               <div class="xp-head">
                 <h3>Curtiss-Wright Defense - Mechanical Engineering Intern</h3>
                 <span class="when">Sep–Dec 2025 · Ottawa</span>
               </div>
-              <p><span class="copy-full">Assembled and validated 8 ruggedized electronics chassis, ran environmental and thermal reliability testing on 9 conduction-cooled products (over 4,000 insertions and 80+ thermal cycles), and used Flotherm simulations to help guide liquid-cooled hardware design.</span><span class="copy-short">Built and validated 8 rugged chassis, ran thermal and environmental testing on 9 products, and used Flotherm to guide liquid-cooled design.</span></p>
+              <button type="button" class="xp-toggle" aria-expanded="false" aria-controls="xp-more-2" aria-label="Details: Curtiss-Wright Defense - Mechanical Engineering Intern"></button>
+              <div class="xp-more" id="xp-more-2"><p><span class="copy-full">Assembled and validated 8 ruggedized electronics chassis, ran environmental and thermal reliability testing on 9 conduction-cooled products (over 4,000 insertions and 80+ thermal cycles), and used Flotherm simulations to help guide liquid-cooled hardware design.</span><span class="copy-short">Built and validated 8 rugged chassis, ran thermal and environmental testing on 9 products, and used Flotherm to guide liquid-cooled design.</span></p></div>
               <a class="xp-brand" href="https://www.curtisswright.com/" target="_blank" rel="noopener">
                 <img class="xp-brand__wide" src="assets/img/opt/cw-logo.webp" width="252" height="96" loading="lazy" alt="Curtiss-Wright">
                 <span>curtisswright.com <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
               </a>
             </article>
 
-            <article class="xp" data-sc-in>
+            <article class="xp">
               <div class="xp-head">
-                <h3>CanmetENERGY (NRCan) - Research Assistant, Renewable Heat &amp; Power</h3>
+                <h3>CanmetENERGY (NRCan)&nbsp;- Research Assistant, Renewable Heat &amp; Power</h3>
                 <span class="when">May–Aug 2025 · Ottawa</span>
               </div>
-              <p><span class="copy-full">Tracked down why a solar tracker was stuck at ±15° and redesigned the mechanism to restore its full ±40° range. Also built a height-adjustable shielded sensor system that improved live temperature accuracy by more than 30%.</span><span class="copy-short">Restored a solar tracker's full ±40° range and built a shielded sensor that improved temperature accuracy by over 30%.</span></p>
+              <button type="button" class="xp-toggle" aria-expanded="false" aria-controls="xp-more-3" aria-label="Details: CanmetENERGY (NRCan)&nbsp;- Research Assistant, Renewable Heat &amp; Power"></button>
+              <div class="xp-more" id="xp-more-3"><p><span class="copy-full">Tracked down why a solar tracker was stuck at ±15° and redesigned the mechanism to restore its full ±40° range. Also built a height-adjustable shielded sensor system that improved live temperature accuracy by more than 30%.</span><span class="copy-short">Restored a solar tracker's full ±40° range and built a shielded sensor that improved temperature accuracy by over 30%.</span></p></div>
               <a class="xp-brand" href="https://natural-resources.canada.ca/science-data/science-research/research-centres/solar-energy-systems" target="_blank" rel="noopener">
                 <img class="xp-brand__wordmark" src="assets/img/opt/canmet-logo.webp" width="701" height="72" loading="lazy" alt="CanmetENERGY">
                 <span>Solar energy systems <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
               </a>
             </article>
 
-            <article class="xp" data-sc-in>
+            <article class="xp">
               <div class="xp-head">
-                <h3>CanmetENERGY (NRCan) - Research Assistant, Alternative Energies Lab</h3>
+                <h3>CanmetENERGY (NRCan)&nbsp;- Research Assistant, Alternative Energies Lab</h3>
                 <span class="when">Jan–Apr 2025 · Ottawa</span>
               </div>
-              <p><span class="copy-full">Designed four ventilation and mechanical CAD layouts across three heat pump projects, and automated the performance analysis with VBA to cut processing time by about 90%.</span><span class="copy-short">Designed four CAD layouts across three heat pump projects and automated the analysis with VBA, cutting processing time by about 90%.</span></p>
+              <button type="button" class="xp-toggle" aria-expanded="false" aria-controls="xp-more-4" aria-label="Details: CanmetENERGY (NRCan)&nbsp;- Research Assistant, Alternative Energies Lab"></button>
+              <div class="xp-more" id="xp-more-4"><p><span class="copy-full">Designed four ventilation and mechanical CAD layouts across three heat pump projects, and automated the performance analysis with VBA to cut processing time by about 90%.</span><span class="copy-short">Designed four CAD layouts across three heat pump projects and automated the analysis with VBA, cutting processing time by about 90%.</span></p></div>
               <a class="xp-brand" href="https://natural-resources.canada.ca/science-data/science-research/research-centres/high-performance-cost-effective-hvac-systems-residential-commercial-buildings" target="_blank" rel="noopener">
                 <img class="xp-brand__wordmark" src="assets/img/opt/canmet-logo.webp" width="701" height="72" loading="lazy" alt="CanmetENERGY">
                 <span>Heat pump systems <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
@@ -612,7 +545,7 @@
             </article>
           </div>
 
-          <div class="edu" data-sc-in>
+          <div class="edu">
             <p><strong>BASc Mechanical Engineering + BSc Computing Technology (Co-op)</strong><br>University of Ottawa · April 2027 · Dean's Honour List</p>
             <a class="btn btn-outline" href="assets/Docs/Chris%20Al-Rahi%20Resume.pdf" target="_blank" rel="noopener">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 21h16"/></svg>
@@ -624,26 +557,8 @@
     </section>
 
     <!-- ======== L. About, the notes sheet ======== -->
-    <section id="about" class="sheet sheet--notes" data-sc-act="flow">
+    <section id="about" class="sheet sheet--notes">
       <div class="sheet-inner">
-        <div class="plane plane--grid" aria-hidden="true" data-sc-parallax="-1">
-          <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" focusable="false">
-            <defs>
-              <pattern id="ag-fine" width="48" height="48" patternUnits="userSpaceOnUse">
-                <path d="M48 0H0v48" fill="none" stroke="#e7f2f7" stroke-opacity="0.08"/>
-              </pattern>
-              <pattern id="ag-bold" width="240" height="240" patternUnits="userSpaceOnUse">
-                <path d="M240 0H0v240" fill="none" stroke="#e7f2f7" stroke-opacity="0.14"/>
-              </pattern>
-            </defs>
-            <rect width="1440" height="900" fill="url(#ag-fine)"/>
-            <rect width="1440" height="900" fill="url(#ag-bold)"/>
-            <g stroke="#5a9fe0" stroke-opacity="0.35" fill="none">
-              <path d="M96 120h288M96 110v20M384 110v20"/>
-              <path d="M1344 216v264M1334 216h20M1334 480h20"/>
-            </g>
-          </svg>
-        </div>
         <div class="container">
           <div class="section-title">
             <h2>About</h2>
@@ -652,14 +567,13 @@
 
           <div class="about-grid">
             <div class="about-text">
-              <p class="sheet-key">Notes</p>
               <p class="lede"><span class="copy-full">I love innovating. Building is my passion, and understanding is my method. If I see something that could be better, I work on making it better. I'm studying Mechanical Engineering and Computing Technology at uOttawa, and most of what's on this site started as something I wanted to figure out for myself.</span><span class="copy-short">I love building things and understanding how they work. If something could be better, I work on making it better. Right now that's a six-axis robot arm, the piano, and training for my next fight.</span></p>
               <p class="lede copy-full">I'm competitive, and I commit fully to whatever I take on. Right now that's a six-axis robot arm, teaching myself the piano, and training for my next fight, with travelling and scuba diving filling whatever time I have left.</p>
               <ul class="tags">
                 <li>Muay Thai</li><li>Scuba Diving</li><li>Volleyball</li><li>Travel</li><li>Reading</li>
               </ul>
             </div>
-            <figure class="plate plate--portrait" data-sc-parallax="-0.5">
+            <figure class="plate plate--portrait">
               <img src="assets/img/opt/about-chris.webp" width="800" height="1000" loading="lazy" alt="Chris Al-Rahi">
             </figure>
           </div>
@@ -670,7 +584,7 @@
     <!-- ======== M. Contact, the sign-off sheet ======== -->
     <section id="contact" class="sheet sheet--signoff">
       <div class="sheet-inner">
-        <div class="container signoff" data-sc-in data-sc-stagger="60">
+        <div class="container signoff">
 
           <div class="section-title">
             <h2>Contact</h2>

@@ -1,8 +1,8 @@
 /* ============================================================
    chrisalrahi.com - single-page site stylesheet
    Loaded AFTER assets/css/scrollcraft.css, which owns the engine
-   devices (.sc-stage, cues, reveals, parallax). Nothing here
-   restyles those; the page styles its own classes instead.
+   devices. The page only uses its counting figures; there are no
+   image reveals, fade-ins or parallax.
    ============================================================ */
 
 :root {
@@ -95,10 +95,8 @@ img {
   margin-inline: auto;
 }
 
-/* ---------- Sheets: the page is a drawing package ---------- */
+/* ---------- Sheets ---------- */
 
-/* Padding lives on .sheet-inner, never on a section that carries
-   data-sc-act: the engine measures and (for pinned acts) sizes those. */
 .sheet,
 .hero {
   scroll-margin-top: var(--header-h);
@@ -110,9 +108,6 @@ img {
   padding-block: clamp(3rem, 6vw, 5rem);
 }
 
-/* A sheet landing straight off a pinned stage needs no run-up: that stage has
-   already held the screen for two or three viewports, and a full pad there
-   reads as an empty transition screen. */
 .sheet--after-act .sheet-inner {
   padding-top: 2rem;
 }
@@ -121,20 +116,8 @@ main > section {
   background-color: var(--bg);
 }
 
-/* The robot arm sheet is left out of the count so every other section keeps the
-   colour it had before the arm was added; the arm gets its own below. */
-main > section:nth-child(even of :not(#robot-arm)) {
+main > section:nth-child(even) {
   background-color: var(--surface);
-}
-
-main > #robot-arm {
-  background-color: var(--surface);
-  border-top: 1px solid var(--border);
-}
-
-/* the sheet edge */
-main > section + section {
-  border-top: 1px solid var(--border);
 }
 
 .section-title {
@@ -158,9 +141,6 @@ main > section + section {
 
 /* ---------- Small drawing labels ---------- */
 
-.sheet-key,
-.plate-note,
-.plate-caption,
 .titleblock,
 .parts-list__title,
 .meta dt,
@@ -171,14 +151,6 @@ main > section + section {
   text-transform: uppercase;
   color: var(--accent-text);
   font-weight: 400;
-}
-
-.sheet-key {
-  margin: 0 0 0.75rem;
-}
-
-.sheet--intro .sheet-key {
-  text-align: center;
 }
 
 :focus-visible {
@@ -208,6 +180,7 @@ main > section + section {
 .btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.5rem;
   padding: 10px 26px;
   border-radius: 50px;
@@ -484,27 +457,6 @@ body.filter-personal .parts-list li:not([data-track="personal"]) {
   transition: background-color 200ms var(--sc-ease-out), border-color 200ms var(--sc-ease-out), color 200ms var(--sc-ease-out);
 }
 
-/* ---------- Planes (decorative drawing layers) ---------- */
-
-.plane {
-  position: absolute;
-  pointer-events: none;
-  z-index: 0;
-}
-
-.plane img,
-.plane svg {
-  max-width: none;
-  width: 100%;
-  height: 100%;
-}
-
-.plane--grid {
-  inset: -12%;
-  width: 124%;
-  height: 124%;
-}
-
 /* ---------- Plates (the real objects on the sheet) ---------- */
 
 .plate {
@@ -513,11 +465,7 @@ body.filter-personal .parts-list li:not([data-track="personal"]) {
 }
 
 .plate--portrait,
-.plate--photo,
-.plate--film,
-.plate--sheet,
-.plot-frame,
-.cad-frame {
+.plate--photo {
   position: relative;
   overflow: hidden;
   border: 1px solid var(--border);
@@ -532,11 +480,6 @@ body.filter-personal .parts-list li:not([data-track="personal"]) {
   box-shadow: var(--sc-e3), var(--sc-edge);
 }
 
-.plate--film {
-  aspect-ratio: 816 / 334;
-  box-shadow: var(--sc-e3), var(--sc-edge);
-}
-
 .plate--photo {
   aspect-ratio: 4 / 3;
 }
@@ -545,43 +488,10 @@ body.filter-personal .parts-list li:not([data-track="personal"]) {
   aspect-ratio: 4 / 5;
 }
 
-.plate--float {
-  aspect-ratio: 3 / 4;
-}
-
 .plate img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-}
-
-/* the reveal wrapper is a plain div inside the figure, so the wipe has a box */
-.plate--photo > div,
-.plate--film > div {
-  position: absolute;
-  inset: 0;
-}
-
-.plot-frame,
-.cad-frame {
-  aspect-ratio: 4 / 3;
-}
-
-.plot-frame {
-  background-color: var(--plot-white);
-  container-type: inline-size;
-}
-
-.plot-frame img,
-.cad-frame img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.plate-caption,
-.plate-note {
-  margin: 0.5rem 0 0;
 }
 
 /* Role and outcome fold: a real disclosure on phones, invisible plumbing on desktop */
@@ -591,10 +501,6 @@ body.filter-personal .parts-list li:not([data-track="personal"]) {
 
 .label-more {
   display: block;
-}
-
-.swipe-hint {
-  display: none;
 }
 
 /* Phone-only short copy: the full text is the default, the short twin shows
@@ -712,9 +618,6 @@ body.filter-personal .parts-list li:not([data-track="personal"]) {
 
 /* ---------- A. Hero ---------- */
 
-/* The hero is a normal scrolling section now (no pinned hold), so this wrapper
-   carries the sizing and clipping the engine stage used to provide: one full
-   viewport tall, and the oversized grid plane clipped so it never adds width. */
 .hero-stage {
   position: relative;
   display: grid;
@@ -781,27 +684,6 @@ body.filter-personal .parts-list li:not([data-track="personal"]) {
 
 .hero-plate-wrap {
   position: relative;
-}
-
-.hero-beat-row {
-  position: relative;
-  z-index: 2;
-  padding-bottom: clamp(1.25rem, 5vh, 3rem);
-}
-
-/* The beat is graded against its own opaque fill, never against whatever the
-   grid plane or a photograph happens to be behind it at that scroll position. */
-.hero-beat {
-  display: inline-block;
-  position: static;
-  margin: 0 0 0 -0.7rem;
-  padding: 0.45rem 0.7rem;
-  max-width: 46ch;
-  background-color: var(--bg);
-  border-radius: 6px;
-  font-family: var(--sc-font-display);
-  font-size: 1.25rem;
-  color: var(--heading);
 }
 
 /* ---------- B. Projects intro ---------- */
@@ -891,110 +773,15 @@ body.filter-personal .parts-list li:not([data-track="personal"]) {
   margin-bottom: 1.25rem;
 }
 
-.label-block--compact h3 {
-  font-size: 1.5rem;
-}
-
-.label-block--compact .hook {
-  font-size: 0.9375rem;
-  margin-bottom: 0.875rem;
-}
-
-.label-block--compact .meta dd {
-  font-size: 0.875rem;
-}
-
-/* the chassis sheet: three planes at three rates, so they separate as it passes */
-.plate-stack {
-  position: relative;
-  aspect-ratio: 4 / 3;
-}
-
-.plate-stack .plate--photo {
-  position: absolute;
-  inset: 19% 10% 5% 3%;
-  aspect-ratio: auto;
-}
-
-/* The label sits in the band ABOVE the plate, flush with the plate's left edge,
-   and drops a hairline leader to the plate's top-left corner. It never crosses
-   the photograph and never reaches the parts-list rail. */
-.plane--callout-top {
-  top: 0;
-  left: 3%;
-  right: auto;
-  width: 64%;
-  height: 17%;
-  aspect-ratio: auto;
-  z-index: 3;
-}
-
-/* greenhouse: one column of copy with the plate set into the margin */
-.sheet--inset .container::after {
-  content: "";
-  display: block;
-  clear: both;
-}
-
-.plate--float {
-  float: right;
-  width: 36%;
-  margin: 0 0 2rem 2rem;
-}
-
 /* ---------- E. Inverted pendulum ---------- */
-
-/* An ordinary sheet since 2026-10-17: the pinned, scroll-scrubbed stage made
-   scrolling feel buggy. The clip loops on its own and the plot is always drawn. */
-.peak-stage {
-  display: grid;
-}
-
-.peak-grid {
-  display: grid;
-  grid-template-columns: 0.9fr 1.1fr;
-  grid-template-areas:
-    "label film"
-    "cad   plot";
-  gap: clamp(1rem, 2.4vw, 2.25rem);
-  align-items: start;
-  align-content: center;
-  padding-block: clamp(3rem, 6vw, 5rem);
-}
-
-.peak-film {
-  grid-area: film;
-}
-
-.peak-grid .plate--plot {
-  grid-area: plot;
-}
-
-.peak-grid .plate--cad {
-  grid-area: cad;
-}
-
-.peak-grid .label-block {
-  grid-area: label;
-}
-
-/* both media plates are capped against the viewport height, so the sheet stays
-   about one screen tall beside the label block */
-.peak-film .plate--film {
-  max-width: min(100%, calc((100svh - var(--header-h)) * 0.34 * 816 / 334));
-}
 
 /* The poster and the looping clip share the plate; the clip fades in over the
    poster once it is playing. */
-.peak-film .sc-stage__poster {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.plate-trio figure.plate--film {
+  aspect-ratio: 816 / 334;
 }
 
-.peak-film .peak-clip {
+.peak-clip {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -1008,14 +795,6 @@ body.filter-personal .parts-list li:not([data-track="personal"]) {
   opacity: 1;
 }
 
-.peak-grid .plate--plot {
-  max-width: min(100%, calc((100svh - var(--header-h)) * 0.40 * 4 / 3));
-}
-
-.peak-grid .plate--cad {
-  max-width: min(100%, 15rem);
-}
-
 /* ---------- G. Gear reducer media ---------- */
 
 .plate-trio {
@@ -1025,6 +804,7 @@ body.filter-personal .parts-list li:not([data-track="personal"]) {
 }
 
 .plate-trio figure {
+  position: relative;
   margin: 0;
   border-radius: 14px;
   overflow: hidden;
@@ -1050,19 +830,6 @@ body.filter-personal .parts-list li:not([data-track="personal"]) {
   grid-column: 2;
   grid-row: 1 / 3;
   aspect-ratio: auto;
-}
-
-/* on a phone the plates are a swipe strip of equal 4:3 frames, so the portrait
-   schematic sits whole on its own paper colour instead of being cropped */
-@media (max-width: 768px) {
-  .plate-trio figure.tall {
-    aspect-ratio: 4 / 3;
-    background: #eff0ef;
-  }
-
-  .plate-trio figure.tall img {
-    object-fit: contain;
-  }
 }
 
 .figures {
@@ -1254,6 +1021,10 @@ body.filter-personal .parts-list li:not([data-track="personal"]) {
   color: var(--muted);
 }
 
+.xp-toggle {
+  display: none;
+}
+
 .xp p {
   color: var(--muted);
   font-size: 0.9375rem;
@@ -1319,7 +1090,7 @@ body.filter-personal .parts-list li:not([data-track="personal"]) {
   margin: 2.5rem auto 0;
   max-width: 860px;
   padding: 1.25rem 1.5rem;
-  background: var(--surface);
+  background: transparent;
   border-radius: 10px;
   border: 1px solid var(--border);
   display: flex;
@@ -1409,7 +1180,7 @@ body.filter-personal .parts-list li:not([data-track="personal"]) {
 .contact-form textarea {
   width: 100%;
   padding: 12px 16px;
-  background: var(--surface);
+  background: transparent;
   border: 1px solid var(--border);
   border-radius: 10px;
   color: var(--text);
@@ -1549,36 +1320,8 @@ body.filter-personal .parts-list li:not([data-track="personal"]) {
 
 /* ---------- No JS: nothing hidden, nothing pinned ---------- */
 
-html:not(.js) [data-sc-in],
-html:not(.js) [data-sc-stagger] > *,
-html:not(.js) [data-sc-cue] {
-  opacity: 1 !important;
-  transform: none !important;
-}
-
-html:not(.js) [data-sc-reveal] {
-  clip-path: none !important;
-}
-
-html:not(.js) .sc-stage {
-  position: static;
-  height: auto;
-  overflow: visible;
-}
-
-html:not(.js) .plane,
 html:not(.js) .track-filter {
   display: none;
-}
-
-html:not(.js) .peak-grid,
-html:not(.js) .hero-sheet {
-  padding-block: clamp(3.5rem, 8vw, 7rem);
-}
-
-html:not(.js) .peak-film .plate--film,
-html:not(.js) .peak-grid .plate--plot {
-  max-width: 100%;
 }
 
 /* ---------- Breakpoints ---------- */
@@ -1597,8 +1340,7 @@ html:not(.js) .peak-grid .plate--plot {
     align-items: stretch;
     gap: 0;
     padding: 1rem 1.5rem 1.75rem;
-    background: color-mix(in srgb, var(--bg), transparent 3%);
-    backdrop-filter: blur(8px);
+    background: var(--bg);
     border-bottom: 1px solid var(--border);
     display: none;
   }
@@ -1628,159 +1370,11 @@ html:not(.js) .peak-grid .plate--plot {
   }
 }
 
-@media (max-width: 768px) {
-  .section-title h2 {
-    font-size: 2.5rem;
-  }
-
-  .hero-sheet,
-  .part-grid,
-  .about-grid {
-    grid-template-columns: 1fr;
-    gap: 1.5rem;
-  }
-
-  .hero-sheet {
-    gap: 1.25rem;
-  }
-
-  /* the beat joins the flow under the buttons instead of being parked at the
-     bottom of the stage, where it could land over a plate or a control */
-  .hero-stage {
-    grid-template-rows: auto auto;
-    align-content: center;
-  }
-
-  .hero-beat-row {
-    padding-bottom: 0;
-  }
-
-  .hero-sheet .hero-plate-wrap {
-    order: -1;
-    justify-self: center;
-    width: min(210px, 100%);
-  }
-
-  .hero h1 {
-    font-size: 2.25rem;
-    margin-bottom: 0.625rem;
-  }
-
-  .hero .tagline {
-    font-size: 1.0625rem;
-    margin-bottom: 0.375rem;
-  }
-
-  .hero .subline {
-    font-size: 0.875rem;
-    margin-bottom: 1.125rem;
-  }
-
-  .hero-actions {
-    gap: 0.625rem;
-  }
-
-  .hero-actions .btn {
-    padding: 8px 20px;
-    font-size: 0.875rem;
-  }
-
-  .hero-beat {
-    position: static;
-    margin: 1rem 0 0 -0.7rem;
-    font-size: 1.0625rem;
-  }
-
-  .sheet--part.media-left .media-block {
-    order: 0;
-  }
-
-  .projects-controls {
-    margin-top: -1rem;
-  }
-
-  /* the divider reads as a stray mark once the row wraps */
-  .track-filter {
-    padding-right: 0;
-    border-right: none;
-  }
-
-  /* the peak stage is one screen tall: film across the top, the plot and the
-     CAD render side by side under it, then the label block */
-  .peak-grid {
-    grid-template-columns: 1fr 1fr;
-    grid-template-areas:
-      "film film"
-      "plot cad"
-      "label label";
-    gap: 0.625rem 0.75rem;
-  }
-
-  .peak-film .plate--film,
-  .peak-grid .plate--plot,
-  .peak-grid .plate--cad {
-    max-width: 100%;
-  }
-
-  .label-block--compact h3 {
-    font-size: 1.25rem;
-    margin-bottom: 0.5rem;
-  }
-
-  .label-block--compact .hook {
-    font-size: 0.875rem;
-    margin-bottom: 0.625rem;
-  }
-
-  .label-block--compact .meta {
-    margin-bottom: 0.75rem;
-  }
-
-  .label-block--compact .meta div {
-    margin-bottom: 0.375rem;
-  }
-
-  .label-block--compact .meta dd {
-    font-size: 0.8125rem;
-  }
-
-  .label-block--compact .tags {
-    gap: 0.375rem;
-    margin-bottom: 0;
-  }
-
-  .label-block--compact .tags li {
-    padding: 3px 10px;
-    font-size: 0.6875rem;
-  }
-
-  .plate--float {
-    float: none;
-    width: auto;
-    max-width: min(340px, 100%);
-    margin: 0 0 1.75rem;
-  }
-
-  .card-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .about-grid .plate--portrait {
-    order: -1;
-    justify-self: center;
-    width: min(340px, 100%);
-  }
-
-  .contact-form .form-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* ---------- Phone: minimal reading layout ---------- */
+/* ---------- Phone ---------- */
 
 @media (max-width: 768px) {
   .sheet-inner {
-    padding-block: 4rem;
+    padding-block: 3.5rem;
   }
 
   .sheet--after-act .sheet-inner {
@@ -1799,27 +1393,135 @@ html:not(.js) .peak-grid .plate--plot {
     font-size: 1rem;
   }
 
-  .label-block h3 {
-    font-size: 1.625rem;
-    margin-bottom: 0.625rem;
+  .copy-full {
+    display: none;
   }
 
-  .label-block .hook {
-    font-size: 1rem;
-    line-height: 1.65;
-    margin-bottom: 1rem;
+  .copy-short {
+    display: inline;
   }
 
-  .titleblock {
-    margin-bottom: 0.875rem;
+  /* the fixed header already links back to the top, and the button sat on
+     top of the cards */
+  .scroll-top {
+    display: none;
+  }
+
+  /* Hero: the portrait runs edge to edge and takes whatever height the copy
+     leaves, so the buttons stay on the first screen at every phone size. */
+  .hero-sheet {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    width: 100%;
+    padding: 0;
+  }
+
+  .hero-plate-wrap {
+    order: -1;
+    flex: 1 1 auto;
+    min-height: 260px;
+  }
+
+  .hero .plate--portrait {
+    position: absolute;
+    inset: 0;
+    aspect-ratio: auto;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .hero .plate--portrait img {
+    object-position: 50% 0;
+  }
+
+  .hero .plate--portrait::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom,
+      color-mix(in srgb, var(--bg), transparent 25%) 0,
+      transparent 30%,
+      transparent 60%,
+      var(--bg) 100%);
+  }
+
+  .hero-copy {
+    position: relative;
+    z-index: 1;
+    padding: 0 1.5rem 2rem;
+    margin-top: -1.5rem;
+  }
+
+  .hero h1 {
+    font-size: 1.25rem;
+    font-weight: 400;
+    margin-bottom: 0.75rem;
+  }
+
+  .hero h1 .highlight {
+    display: block;
+    font-size: clamp(2.5rem, 12vw, 3.25rem);
+    font-weight: 700;
+    line-height: 1.1;
+  }
+
+  .hero h1 .highlight::after {
+    display: none;
+  }
+
+  .hero .tagline {
+    font-size: 1.0625rem;
+    line-height: 1.45;
+  }
+
+  .hero .subline {
+    font-size: 0.875rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .hero-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.625rem;
+  }
+
+  .hero-actions .btn-primary {
+    grid-column: 1 / -1;
+  }
+
+  /* the divider reads as a stray mark once the row wraps */
+  .track-filter {
+    padding-right: 0;
+    border-right: none;
+  }
+
+  /* Project sheets */
+  .part-grid,
+  .about-grid {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
   }
 
   .sheet--part .media-block {
     order: -1;
   }
 
-  .part-grid {
-    gap: 1.5rem;
+  /* the number points at the Project List rail, which phones do not have */
+  .titleblock .balloon {
+    display: none;
+  }
+
+  .label-block h3 {
+    font-size: 1.5rem;
+    margin-bottom: 0.625rem;
+  }
+
+  .label-block .hook {
+    font-size: 1rem;
+    margin-bottom: 1.25rem;
   }
 
   .label-more > summary {
@@ -1829,9 +1531,8 @@ html:not(.js) .peak-grid .plate--plot {
     gap: 1rem;
     list-style: none;
     cursor: pointer;
-    padding: 0.75rem 0;
+    padding: 0.875rem 0 0;
     border-top: 1px solid var(--border);
-    border-bottom: 1px solid var(--border);
     font-family: var(--nav-font);
     font-size: 0.875rem;
     font-weight: 500;
@@ -1844,234 +1545,302 @@ html:not(.js) .peak-grid .plate--plot {
 
   .label-more > summary::after {
     content: "+";
-    font-family: var(--sc-font-mono);
-    font-size: 1rem;
+    font-size: 1.25rem;
+    line-height: 1;
     color: var(--accent-text);
   }
 
   .label-more[open] > summary::after {
-    content: "\2212";   /* minus sign */
-  }
-
-  .label-more[open] > summary {
-    border-bottom-color: transparent;
-    margin-bottom: 0.25rem;
+    content: "\2212";
   }
 
   .label-more .meta {
     margin-top: 1rem;
   }
 
+  .label-more .meta div {
+    display: block;
+    margin-bottom: 0.875rem;
+  }
+
+  .label-more .tags,
   .label-more .project-links {
-    margin-bottom: 0.5rem;
+    margin-bottom: 0.25rem;
   }
 
-  .label-more + .figures {
-    margin-top: 1.25rem;
+  .label-more .project-links {
+    margin-top: 1rem;
   }
 
-  .plate--float {
-    max-width: 100%;
-    margin-bottom: 1.5rem;
+  .figures {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin: 1.25rem 0 0;
   }
 
-  .peak-grid {
-    grid-template-columns: 1fr;
-    grid-template-areas:
-      "film"
-      "plot"
-      "label";
-    gap: 0.75rem;
-  }
-
-  .copy-full {
-    display: none;
-  }
-
-  .copy-short {
-    display: inline;
-  }
-
-  /* the stage has to hold film, plot, title, hook and the fold row inside one
-     phone screen with no inner scrolling, so the captions step out and the
-     plot shrinks */
-  .peak-grid .plate--cad,
-  .peak-film .plate-note,
-  .peak-grid .plate--plot .plate-caption {
-    display: none;
-  }
-
-  /* width, not max-width: with the caption gone the figure has no content
-     width of its own and would collapse under justify-self: start */
-  .peak-grid .plate--plot {
-    width: min(100%, 260px);
-    justify-self: start;
-  }
-
-  /* short phones: the plot gives up height so the stage never scrolls inside */
-  @media (max-height: 700px) {
-    .peak-grid {
-      padding-bottom: 0.25rem;
-    }
-
-    .peak-grid .plate--plot {
-      width: min(100%, 180px);
-    }
-  }
-
-  .peak-grid .label-block--compact h3 {
-    margin-bottom: 0.375rem;
-  }
-
-  .peak-grid .label-block--compact .hook {
-    margin-bottom: 0.5rem;
-  }
-
-  .peak-grid .label-block--compact .hook {
-    font-size: 0.9375rem;
-  }
-
-  /* never a scroll container: the folded stage fits on one screen at every
-     phone size, and a nested scroller inside the pinned stage swallowed
-     every swipe that started on it (with overscroll-behavior: contain the
-     page could only be moved from the header or from the 72px strip under
-     the grid; without it an iPhone still latched the swipe to the inner box
-     and the page never moved). An opened fold can outgrow one screen, so the
-     stage grows with it and the page scroll carries the extra copy past the
-     fold: the act is one and a half screens tall, so the taller stage still
-     pins briefly and then rides out with the act's end */
-  .peak-grid {
-    align-content: start;
-  }
-
-  .plate-trio {
+  /* Swipe rows. Every card in a row is the same height, one swipe moves one
+     card, and the row itself never scrolls up or down. */
+  .project-strip__track,
+  .card-grid {
     display: flex;
-    gap: 0.75rem;
+    align-items: stretch;
+    gap: 0.875rem;
     overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
-    -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
-    /* bleed to the screen edge: the phone container gutter is a fixed 1.5rem,
-       and scroll-padding has to be a length, since a percentage there resolves
-       against the strip itself and snaps the first item under the gutter */
-    margin-inline: -1.5rem;
     padding-inline: 1.5rem;
     scroll-padding-inline: 1.5rem;
-  }
-
-  .plate-trio::-webkit-scrollbar {
-    display: none;
-  }
-
-  .plate-trio figure {
-    flex: 0 0 78%;
-    scroll-snap-align: start;
-    aspect-ratio: 4 / 3;
-  }
-
-  .plate-trio figure.wide {
-    aspect-ratio: 4 / 3;
-  }
-
-  .more-sub {
-    margin-bottom: 0.5rem;
-  }
-
-  .swipe-hint {
-    display: block;
-    text-align: center;
-    margin: 0 0 1.5rem;
-    font-family: var(--sc-font-mono);
-    font-size: 0.6875rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--accent-text);
   }
 
   .card-grid {
-    display: flex;
-    gap: 1rem;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
     margin-inline: -1.5rem;
-    padding-inline: 1.5rem;
-    scroll-padding-inline: 1.5rem;
   }
 
+  .project-strip__track::-webkit-scrollbar,
   .card-grid::-webkit-scrollbar {
     display: none;
   }
 
+  .project-strip .sheet--part,
   .card {
-    flex: 0 0 min(300px, 82vw);
+    flex: 0 0 88%;
+    min-width: 0;
     scroll-snap-align: start;
+    scroll-snap-stop: always;
+    border-radius: 14px;
+    overflow: hidden;
+  }
+
+  .strip-dots {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+  }
+
+  .strip-dots span {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--text), transparent 75%);
+    transition: background-color 200ms var(--sc-ease-out);
+  }
+
+  .strip-dots .is-on {
+    background: var(--accent);
+  }
+
+  .project-strip {
+    padding-block: 3rem 0;
+    scroll-margin-top: calc(var(--header-h) - 1rem);
+  }
+
+  .project-strip + section {
+    margin-top: 3.5rem;
+  }
+
+  .project-strip__title {
+    font-size: 1.5rem;
+    font-weight: 400;
+    text-align: center;
+    margin: 0 1.5rem 1.25rem;
+  }
+
+  .project-strip .sheet--part {
+    display: grid;
+    background: var(--surface);
+  }
+
+  .project-strip .sheet--part:only-child {
+    flex-basis: 100%;
+  }
+
+  .project-strip .sheet-inner {
+    display: grid;
+    padding: 0;
+  }
+
+  .project-strip .part-grid {
+    width: 100%;
+    margin: 0;
+    gap: 0;
+    align-items: stretch;
+    grid-template-rows: auto 1fr;
+  }
+
+  .project-strip .label-block {
+    display: flex;
+    flex-direction: column;
+    padding: 1.25rem;
+  }
+
+  .project-strip .label-more:not([open]) {
+    margin-top: auto;
+  }
+
+  /* one media box for every project card, whatever pictures it holds */
+  .project-strip .media-block > * {
+    aspect-ratio: 5 / 4;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .project-strip .plate-trio {
+    gap: 2px;
+    grid-template-rows: minmax(0, 1.4fr) minmax(0, 1fr);
+  }
+
+  .project-strip .plate-trio--tall {
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .project-strip .plate-trio figure {
+    aspect-ratio: auto;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  #rtd-sensor .plate--photo img {
+    object-position: 50% 30%;
+  }
+
+  /* the reducer's figures repeat its hook and outcome, and only this card had
+     them, which made it the tall one */
+  .project-strip[data-strip="school"] .figures {
+    display: none;
+  }
+
+  /* More projects */
+  .more-sub {
+    margin-bottom: 1.5rem;
+  }
+
+  .card {
+    background: var(--bg);
   }
 
   .card .tags {
     display: none;
   }
 
-  .card-body {
-    padding: 1rem 1rem 1.25rem;
+  .card .project-links {
+    margin-top: auto;
   }
 
-  .card p {
-    font-size: 0.875rem;
-  }
-
-  .xp-list {
-    display: flex;
-    gap: 1rem;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    margin-inline: -1.5rem;
-    padding-inline: 1.5rem;
-    scroll-padding-inline: 1.5rem;
-    max-width: none;
-  }
-
-  .xp-list::-webkit-scrollbar {
-    display: none;
-  }
-
+  /* Experience: the same timeline as the desktop, folded to title and logo */
   .xp {
-    flex: 0 0 min(300px, 82vw);
-    scroll-snap-align: start;
-    padding: 1.25rem;
-    border-left: 0;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    background: var(--surface);
+    display: grid;
+    grid-template-columns: 1fr 32px;
+    column-gap: 1rem;
+    padding: 0 0 1.75rem 1.5rem;
   }
 
-  .xp::before {
-    display: none;
-  }
-
-  .xp:last-of-type {
-    padding-bottom: 1.25rem;
+  .xp-head {
+    display: block;
+    margin: 0;
   }
 
   .xp h3 {
-    font-size: 1.0625rem;
+    font-size: 1rem;
+    line-height: 1.35;
   }
 
-  .xp p {
-    font-size: 0.9rem;
+  .xp .when {
+    display: block;
+    margin-top: 0.25rem;
+  }
+
+  html.js .xp-toggle {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: none;
+    color: var(--accent-text);
+    font-size: 1.25rem;
+    line-height: 1;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .xp-toggle::before {
+    content: "+";
+  }
+
+  .xp.is-open .xp-toggle::before {
+    content: "\2212";
+  }
+
+  /* the whole row is the tap target, not just the plus */
+  .xp-toggle::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  .xp-brand {
+    grid-column: 1 / -1;
+    justify-self: start;
+    margin-top: 0.75rem;
+  }
+
+  .xp-more {
+    grid-column: 1 / -1;
+    order: 1;
+  }
+
+  html.js .xp-more {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition: grid-template-rows 220ms var(--sc-ease-out), visibility 220ms;
+  }
+
+  html.js .xp-more p {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  html.js .xp-more p::before {
+    content: "";
+    display: block;
+    height: 0.75rem;
+  }
+
+  html.js .xp.is-open .xp-more {
+    grid-template-rows: 1fr;
+    visibility: visible;
+  }
+
+  html.js .xp:not(.is-open) .xp-brand span {
+    display: none;
+  }
+
+  .xp.is-open .xp-brand,
+  .xp.is-open .xp-more {
+    position: relative;
+    z-index: 1;
   }
 
   .edu {
-    margin-top: 2rem;
+    margin-top: 1.5rem;
     flex-direction: column;
-    align-items: flex-start;
+    align-items: stretch;
   }
 
+  /* About and Contact */
   .about-grid .plate--portrait {
-    width: min(220px, 100%);
+    order: -1;
+    justify-self: center;
+    width: min(240px, 100%);
   }
 
   .about-grid .lede {
@@ -2083,8 +1852,36 @@ html:not(.js) .peak-grid .plate--plot {
     margin-bottom: 1.5rem;
   }
 
+  .contact-actions {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.625rem;
+  }
+
+  .contact-actions .btn {
+    padding-inline: 0.5rem;
+  }
+
+  .contact-actions .btn-primary {
+    grid-column: 1 / -1;
+  }
+
   .contact-form {
     margin-top: 2rem;
+  }
+
+  .contact-form .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  /* 16px stops iPhone Safari zooming the page when a field is tapped */
+  .contact-form input,
+  .contact-form textarea {
+    font-size: 1rem;
+  }
+
+  .contact-form .btn {
+    width: 100%;
   }
 
   .site-footer {
@@ -2092,118 +1889,27 @@ html:not(.js) .peak-grid .plate--plot {
   }
 }
 
-/* ---------- Short viewports ----------
-   A pinned stage is exactly one screen tall, so on a short window the whole
-   composition has to shrink rather than crop. Last in the file on purpose: it
-   has to outrank the width breakpoints above, which set the larger sizes. */
+/* ---------- Short desktop windows ---------- */
 
-@media (max-height: 740px) {
-  /* max-width, never width: it may only shrink the plate, so the phone cap
-     set at 768px still holds on a small phone */
-  .hero-sheet .hero-plate-wrap {
-    justify-self: center;
-    max-width: calc((100svh - var(--header-h) - 4rem) * 0.8);
-  }
-
-  .hero-sheet .plate--portrait {
+@media (max-height: 740px) and (min-width: 769px) {
+  .hero .plate--portrait {
     max-height: calc(100svh - var(--header-h) - 4rem);
-    width: auto;
+    margin-inline: auto;
   }
 
   .hero h1 {
-    font-size: 2rem;
-    margin-bottom: 0.5rem;
-  }
-
-  .hero .tagline {
-    font-size: 1rem;
-    margin-bottom: 0.25rem;
-  }
-
-  .hero .subline {
-    font-size: 0.875rem;
-    margin-bottom: 1rem;
-  }
-
-  .hero-actions .btn {
-    padding: 8px 18px;
-  }
-
-  .hero-beat {
-    font-size: 1rem;
-  }
-
-  .peak-grid {
-    gap: 0.75rem;
-  }
-
-  .peak-grid .plate--cad,
-  .peak-grid .plate--cad .plate-caption,
-  .peak-film .plate-note {
-    display: none;
-  }
-
-  /* with the CAD plate gone the plot takes the whole width of its row; on the
-     desktop areas plot already starts in the last column, so this is a no-op */
-  .peak-grid .plate--plot {
-    grid-column: plot-start / -1;
-  }
-
-  .peak-grid .hook {
-    font-size: 0.9rem;
-  }
-
-  .peak-grid .meta dd {
-    font-size: 0.875rem;
-  }
-
-  /* Safety net. If a stage still cannot hold its content, the content scrolls
-     inside the stage instead of being cropped and unreachable. */
-  .hero-sheet {
-    /* start, not center: centred content that overflows its box is clipped at
-       the top, which hid the film plate under the header on a 640px phone */
-    align-content: start;
-    max-height: calc(100svh - var(--header-h));
-    overflow-x: clip;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
-
-  .peak-grid {
-    align-content: start;
+    font-size: 2.5rem;
   }
 }
 
-/* Short phones only. The beat row would otherwise sit below the hero grid's
-   clipped bottom edge and cut the button row; the stage gives the grid its
-   full height and the portrait shrinks so the buttons stay on the first screen. */
-@media (max-height: 740px) and (max-width: 767px) {
-  .hero-stage {
-    align-content: start;
-  }
-
-  .hero-beat-row {
-    display: none;
-  }
-
-  .hero-sheet .hero-plate-wrap {
-    width: min(120px, 100%);
-  }
-
-  .hero h1 {
-    font-size: 1.875rem;
-  }
-
-  .hero .tagline {
-    font-size: 0.9375rem;
-  }
+/* The chassis photo is taller than its plate and shot on black, so it sits whole
+   on a black plate instead of being cropped through the Curtiss-Wright logo. */
+#cw-chassis .plate--photo {
+  background-color: #000;
 }
 
-/* The chassis plate is wider than its photograph, so cover crops the height.
-   Bias the crop to the top so the Curtiss-Wright logo leaves the frame whole
-   instead of being sliced in half, and the product stays fully in view. */
 #cw-chassis .plate--photo img {
-  object-position: 50% 75%;
+  object-fit: contain;
 }
 
 /* Contact is centred on the whole page, not on the rail-offset content column.
@@ -2213,125 +1919,5 @@ html:not(.js) .peak-grid .plate--plot {
   #contact .container {
     width: min(720px, 100% - 3rem);
     margin-inline: auto;
-  }
-}
-@media (max-width: 768px) {
-  .project-strip {
-    background-color: var(--bg);
-    border-top: 1px solid var(--border);
-    scroll-margin-top: var(--header-h);
-  }
-
-  .project-strip__head {
-    padding: 3rem 1.5rem 1.5rem;
-  }
-
-  .project-strip__title {
-    font-size: 1.75rem;
-    font-weight: 400;
-    letter-spacing: -0.5px;
-    text-align: center;
-    margin: 0 0 0.5rem;
-  }
-
-  .project-strip__count {
-    margin: -1rem 0 0;
-    text-align: center;
-    font-family: var(--sc-font-mono);
-    font-size: 0.6875rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--accent-text);
-  }
-
-  .project-strip__track {
-    display: flex;
-    gap: 1rem;
-    align-items: flex-start;
-    overflow-x: auto;
-    overflow-y: hidden;
-    scroll-snap-type: x mandatory;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    overscroll-behavior-x: contain;
-    padding: 0 1.5rem 3rem;
-    scroll-padding-inline: 1.5rem;
-  }
-
-  .project-strip__track::-webkit-scrollbar {
-    display: none;
-  }
-
-  .project-strip .sheet--part {
-    flex: 0 0 88%;
-    min-width: 0;
-    scroll-snap-align: start;
-    background: var(--surface);
-    border-top: 0;
-    border-radius: 10px;
-    overflow: clip;
-  }
-
-  .project-strip .sheet-inner {
-    padding-block: 1.25rem;
-  }
-
-  .project-strip .sheet--after-act .sheet-inner {
-    padding-top: 1.25rem;
-  }
-
-  .project-strip .container {
-    width: 100%;
-    padding-inline: 1rem;
-  }
-
-  .project-strip #inverted-pendulum .peak-grid {
-    grid-template-areas:
-      "film"
-      "plot"
-      "label";
-    padding-block: 1.25rem;
-    max-height: none;
-    overflow: visible;
-  }
-
-  .project-strip #inverted-pendulum .peak-grid .plate--cad {
-    display: none;
-  }
-
-  .project-strip .plate-trio {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    overflow: visible;
-    scroll-snap-type: none;
-    margin-inline: 0;
-    padding-inline: 0;
-    scroll-padding-inline: 0;
-  }
-
-  .project-strip .plate-trio figure {
-    min-width: 0;
-    width: 100%;
-    flex: none;
-    scroll-snap-align: none;
-  }
-
-  .project-strip .plate-trio figure.wide {
-    grid-column: 1 / -1;
-    aspect-ratio: auto;
-  }
-
-  html.strips-on main > .sheet--bin,
-  html.strips-on main > #about {
-    background-color: var(--surface);
-  }
-
-  html.strips-on main > #experience,
-  html.strips-on main > #contact {
-    background-color: var(--bg);
-  }
-
-  html.strips-on main > .project-strip + section {
-    border-top: 1px solid var(--border);
   }
 }
