@@ -4,8 +4,8 @@
   /* ---- 1. Mount the scroll engine -------------------------------------- */
   // Both scripts are deferred, so the DOM and the engine are both ready here.
   var phoneMQ = window.matchMedia ? window.matchMedia("(max-width: 768px)") : null;
-  // Swipe strips need a coarse pointer because narrow mouse windows keep the desktop flow.
-  var stripMQ = window.matchMedia ? window.matchMedia("(max-width: 768px) and (pointer: coarse)") : null;
+  // Swipe rows follow width alone, so a phone-size window on a PC matches a phone.
+  var stripMQ = phoneMQ;
   var reduceMQ = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
   var stripsAtLoad = !!(stripMQ && stripMQ.matches);
   var peak = document.getElementById("inverted-pendulum");
@@ -93,13 +93,16 @@
     }, { threshold: [0, 0.5, 1] }).observe(plate);
   };
 
-  // Dots under a swipe row; onMove fires when a different card settles in view.
-  var addDots = function (track, cards, onMove) {
-    if (cards.length < 2) return;
+  // A swipe row as a carousel. The browser does the scrolling and snapping;
+  // this turns each card away from the reader as it leaves the middle, moves
+  // the dots, and lets a mouse drag the row. onMove fires on a new card.
+  // The turn goes on the card's face, never on the slot the browser snaps to.
+  var addCarousel = function (track, slots, faces, onMove) {
+    if (slots.length < 2) return;
     var dots = document.createElement("div");
     dots.className = "strip-dots";
     dots.setAttribute("aria-hidden", "true");
-    cards.forEach(function (card, index) {
+    slots.forEach(function (slot, index) {
       var dot = document.createElement("span");
       if (index === 0) dot.className = "is-on";
       dots.appendChild(dot);
@@ -108,28 +111,109 @@
 
     var current = 0;
     var frame = 0;
+    var stepWidth = function () { return slots[1].offsetLeft - slots[0].offsetLeft; };
     var update = function () {
       frame = 0;
-      var nearest = 0;
-      var distance = Infinity;
-      cards.forEach(function (card, index) {
-        var next = Math.abs(card.offsetLeft - cards[0].offsetLeft - track.scrollLeft);
-        if (next < distance) {
-          nearest = index;
-          distance = next;
+      var step = stepWidth();
+      if (!step) return;
+      var position = track.scrollLeft / step;
+      var flat = !!(reduceMQ && reduceMQ.matches);
+      faces.forEach(function (face, index) {
+        var away = Math.max(-1, Math.min(1, index - position));
+        if (flat || Math.abs(away) < 0.002) {
+          face.style.transform = "";
+          face.style.opacity = "";
+          return;
         }
+        // hinged on the edge nearest the middle card, so the gap stays even
+        var hinge = (away > 0 ? "0%" : "100%") + " 50%";
+        slots[index].style.perspectiveOrigin = hinge;
+        face.style.transformOrigin = hinge;
+        face.style.transform = "rotateY(" + (away * 42).toFixed(2) + "deg)";
+        face.style.opacity = (1 - Math.abs(away) * 0.45).toFixed(3);
       });
-      // the last card cannot always reach the left edge
-      if (track.scrollLeft + track.clientWidth >= track.scrollWidth - 2) nearest = cards.length - 1;
+      var nearest = Math.max(0, Math.min(slots.length - 1, Math.round(position)));
       if (nearest === current) return;
       dots.children[current].className = "";
       dots.children[nearest].className = "is-on";
       current = nearest;
       if (onMove) onMove(nearest);
     };
-    track.addEventListener("scroll", function () {
+    var queue = function () {
       if (!frame) frame = requestAnimationFrame(update);
-    }, { passive: true });
+    };
+    track.addEventListener("scroll", queue, { passive: true });
+    window.addEventListener("resize", queue);
+    if (reduceMQ && reduceMQ.addEventListener) reduceMQ.addEventListener("change", queue);
+    update();
+
+    var drag = null;
+    var settleTimer = 0;
+    var glideTo = function (index) {
+      track.scrollTo({ left: index * stepWidth(), behavior: reduceMQ && reduceMQ.matches ? "auto" : "smooth" });
+    };
+
+    // If a swipe ever comes to rest between two cards, finish the move.
+    var touching = false;
+    var restTimer = 0;
+    var watchRest = function () {
+      clearTimeout(restTimer);
+      restTimer = setTimeout(function () {
+        if (touching || drag) return;
+        var nearest = Math.round(track.scrollLeft / stepWidth());
+        if (Math.abs(track.scrollLeft - nearest * stepWidth()) > 2) glideTo(nearest);
+      }, 160);
+    };
+    track.addEventListener("scroll", watchRest, { passive: true });
+    track.addEventListener("touchstart", function () { touching = true; }, { passive: true });
+    ["touchend", "touchcancel"].forEach(function (type) {
+      track.addEventListener(type, function (e) {
+        touching = e.touches.length > 0;
+        watchRest();
+      }, { passive: true });
+    });
+
+    // Mouse only: touch and trackpads already scroll the row natively.
+    var endDrag = function () {
+      if (!drag) return;
+      var moved = track.scrollLeft - drag.left;
+      var target = drag.index + (Math.abs(moved) > 40 ? Math.sign(moved) : 0);
+      target = Math.max(0, Math.min(slots.length - 1, target));
+      var wasDragging = drag.on;
+      drag = null;
+      if (!wasDragging) return;
+      track.classList.remove("is-dragging");
+      glideTo(target);
+      // snapping back on too early would cut the glide short
+      settleTimer = setTimeout(function () { track.style.scrollSnapType = ""; }, 700);
+    };
+    track.addEventListener("pointerdown", function (e) {
+      if (e.pointerType !== "mouse" || e.button !== 0) return;
+      clearTimeout(settleTimer);
+      drag = { x: e.clientX, left: track.scrollLeft, index: current, on: false };
+    });
+    window.addEventListener("pointermove", function (e) {
+      if (!drag) return;
+      var dx = e.clientX - drag.x;
+      if (!drag.on) {
+        if (Math.abs(dx) < 6) return;
+        drag.on = true;
+        track.style.scrollSnapType = "none";
+        track.classList.add("is-dragging");
+      }
+      track.scrollLeft = drag.left - dx;
+    });
+    window.addEventListener("pointerup", function () {
+      if (drag && drag.on) {
+        // a drag that ends on a link must not open it
+        var swallow = function (e) { e.preventDefault(); e.stopPropagation(); };
+        track.addEventListener("click", swallow, { capture: true, once: true });
+        setTimeout(function () { track.removeEventListener("click", swallow, true); }, 0);
+      }
+      endDrag();
+    });
+    window.addEventListener("pointercancel", endDrag);
+    track.addEventListener("dragstart", function (e) { e.preventDefault(); });
   };
 
   var buildStrips = function () {
@@ -168,7 +252,8 @@
       });
 
       var strip = { wrapper: wrapper, track: track, sections: sections, index: 0 };
-      addDots(track, sections, function (index) {
+      var faces = sections.map(function (section) { return section.querySelector(".sheet-inner"); });
+      addCarousel(track, sections, faces, function (index) {
         strip.index = index;
         readPlace();
       });
@@ -185,7 +270,17 @@
     });
 
     var grid = document.querySelector(".card-grid");
-    if (grid) addDots(grid, [...grid.children]);
+    if (grid) {
+      var cards = [...grid.children];
+      var slots = cards.map(function (card) {
+        var slot = document.createElement("div");
+        slot.className = "card-slot";
+        card.before(slot);
+        slot.appendChild(card);
+        return slot;
+      });
+      addCarousel(grid, slots, cards);
+    }
   };
 
   var rememberCrossingForm = function () {
